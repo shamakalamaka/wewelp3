@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Battle Arena</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #0a0a1a;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background-image: url('wal1.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .container {
+            padding: 20px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            margin: 0 auto;
+        }
+
+        .icon-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 10px;
+            width: 100%;
+            background-color: rgba(0,0,0,0.3);
+            border-radius: 15px;
+        }
+
+        .icon {
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .icon:hover {
+            transform: scale(1.1);
+            filter: brightness(1.2) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3));
+        }
+
+        .battle-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background-color: rgba(0, 10, 30, 0.6);
+            border-radius: 15px;
+            margin: 20px 0;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #30c5ff;
+            box-shadow: 0 0 15px #30c5ff40;
+        }
+
+        .player-area, .enemy-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .player-character, .enemy-character {
+            width: 120px;
+            height: 150px;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .player-character {
+            background-image: url('м11.png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .enemy-character {
+            background-image: url('cyberwolf.png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            cursor: pointer;
+        }
+
+        .health-bar {
+            width: 100%;
+            height: 15px;
+            background-color: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff3030 0%, #ff6060 100%);
+            width: 100%;
+            transition: width 0.3s;
+        }
+
+        .player-health .health-fill {
+            background: linear-gradient(90deg, #30ff60 0%, #60ff90 100%);
+        }
+
+        .health-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 2px black;
+        }
+
+        .healing-circle {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(50, 255, 50, 0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            animation: pulse 1.5s infinite;
+        }
+
+        .healing-circle:before {
+            content: "+";
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .damage-text {
+            position: absolute;
+            color: #ff3030;
+            font-weight: bold;
+            font-size: 18px;
+            text-shadow: 0 0 3px black;
+            animation: float-up 1s forwards;
+            z-index: 5;
+        }
+
+        .heal-text {
+            position: absolute;
+            color: #30ff60;
+            font-weight: bold;
+            font-size: 18px;
+            text-shadow: 0 0 3px black;
+            animation: float-up 1s forwards;
+            z-index: 5;
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+
+        .game-section {
+            display: none;
+            animation: fade-in 0.5s forwards;
+        }
+
+        #quiz-section {
+            display: block;
+        }
+
+        @keyframes fade-in {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .question-container {
+            background-color: rgba(20, 30, 60, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #30c5ff;
+        }
+
+        .answer-btn {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #304090 0%, #506090 100%);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .answer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #3545a5 0%, #5565a5 100%);
+        }
+
+        .correct {
+            background: linear-gradient(135deg, #30a050 0%, #50c070 100%);
+        }
+
+        .incorrect {
+            background: linear-gradient(135deg, #a03030 0%, #c05050 100%);
+        }
+
+        .buff-container, .debuff-container {
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .buff-container {
+            background-color: rgba(50, 200, 100, 0.2);
+            border: 1px solid #50c070;
+        }
+
+        .debuff-container {
+            background-color: rgba(200, 50, 50, 0.2);
+            border: 1px solid #c05050;
+        }
+
+        .reward-item {
+            display: flex;
+            align-items: center;
+            background: rgba(80, 100, 220, 0.2);
+            border: 1px solid #5064dc;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 10px 0;
+            gap: 15px;
+        }
+
+        .item-icon {
+            width: 50px;
+            height: 50px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .item-details {
+            text-align: left;
+            flex: 1;
+        }
+
+        .rarity-common { color: #aaaaaa; }
+        .rarity-uncommon { color: #30c030; }
+        .rarity-rare { color: #3080ff; }
+        .rarity-epic { color: #c030ff; }
+        .rarity-legendary { color: #ffa030; }
+
+        .continue-btn {
+            background: linear-gradient(135deg, #30c5ff 0%, #3080ff 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.2s;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .battle-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(45deg, #101030 0%, #202050 100%);
+            z-index: 1;
+            opacity: 0.8;
+        }
+
+        .battle-floor {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(0deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 100%);
+            z-index: 1;
+        }
+
+        .enemy-hit-effect, .player-hit-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255,255,255,0.5);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes hit-flash {
+            0% { opacity: 0.7; }
+            100% { opacity: 0; }
+        }
+
+        .versus-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff6060;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            z-index: 3;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+        }
+
+        .stat-value {
+            font-weight: bold;
+        }
+
+        .buff-label, .debuff-label {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .buff-label {
+            background-color: rgba(50, 200, 100, 0.3);
+        }
+
+        .debuff-label {
+            background-color: rgba(200, 50, 50, 0.3);
+        }
+        
+        .level-indicator {
+            position: absolute;
+            top: -25px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #ffcc30;
+        }
+
+        .attack-indicator {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            pointer-events: none;
+            z-index: 20;
+            animation: shrink 0.3s forwards;
+        }
+
+        .player-attack {
+            background-color: rgba(50, 100, 255, 0.5);
+            border-radius: 50%;
+        }
+
+        .enemy-attack {
+            background-color: rgba(255, 50, 50, 0.5);
+            border-radius: 50%;
+        }
+
+        @keyframes shrink {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.3); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Icon Navigation Bar -->
+        <div class="icon-bar">
+            <div class="icon" id="games-icon">
+                <img src="games.png" alt="Games" style="width:50px;height:50px;">
+            </div>
+            <div class="icon" id="stats-icon">
+                <img src="stats.png" alt="Stats" style="width:50px;height:50px;">
+            </div>
+            <div class="icon" id="inventory-icon">
+                <img src="inventory.png" alt="Inventory" style="width:50px;height:50px;">
+            </div>
+            <div class="icon" id="room-icon">
+                <img src="room.png" alt="Room" style="width:50px;height:50px;">
+            </div>
+            <div class="icon" id="earnings-icon">
+                <img src="earnings.png" alt="Earnings" style="width:50px;height:50px;">
+            </div>
+        </div>
+        
+        <!-- Quiz Section -->
+        <div id="quiz-section" class="game-section">
+            <h1 class="text-2xl font-bold mb-4">DAILY TRAINING</h1>
+            <p class="text-sm mb-4">Answer correctly to earn battle buffs!</p>
+            
+            <div class="question-container">
+                <h2 id="question-text" class="text-xl mb-6">Loading question...</h2>
+                <div id="answers-container">
+                    <button class="answer-btn" data-index="0">Loading...</button>
+                    <button class="answer-btn" data-index="1">Loading...</button>
+                    <button class="answer-btn" data-index="2">Loading...</button>
+                    <button class="answer-btn" data-index="3">Loading...</button>
+                </div>
+            </div>
+
+            <div id="buff-debuff-container" class="hidden">
+                <div id="buff-container" class="buff-container hidden">
+                    <h3 class="font-bold">BUFFS APPLIED:</h3>
+                    <div id="buff-list"></div>
+                </div>
+                <div id="debuff-container" class="debuff-container hidden">
+                    <h3 class="font-bold">DEBUFFS APPLIED:</h3>
+                    <div id="debuff-list"></div>
+                </div>
+                <button id="start-battle-btn" class="continue-btn">START BATTLE</button>
+            </div>
+        </div>
+        
+        <!-- Battle Section -->
+        <div id="battle-section" class="game-section">
+            <h1 class="text-2xl font-bold mb-4">BATTLE ARENA</h1>
+              <div class="battle-container">
+                <div class="battle-background"></div>
+                <div class="battle-floor"></div>
+                <div class="player-area">
+                    <div class="level-indicator">LVL 1 PLAYER</div>
+                    <div class="health-bar player-health">
+                        <div id="player-health-fill" class="health-fill"></div>
+                        <div id="player-health-text" class="health-text">100/100</div>
+                    </div>
+                    <div id="player-character" class="player-character">
+                        <div class="player-hit-effect"></div>
+                    </div>
+                </div>
+                <div class="versus-text">VS</div>
+                <div class="enemy-area">
+                    <div class="level-indicator">LVL 1 CYBER WOLF</div>
+                    <div class="health-bar enemy-health">
+                        <div id="enemy-health-fill" class="health-fill"></div>
+                        <div id="enemy-health-text" class="health-text">100/100</div>
+                    </div>
+                    <div id="enemy-character" class="enemy-character">
+                        <div class="enemy-hit-effect"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center" id="battle-stats">
+                <div class="stat-row">
+                    <span>Attack Power:</span>
+                    <span id="player-attack" class="stat-value">10</span>
+                </div>
+                <div class="stat-row">
+                    <span>Critical Chance:</span>
+                    <span id="player-crit" class="stat-value">5%</span>
+                </div>
+                <div id="active-buffs" class="mt-2"></div>
+                <div id="active-debuffs" class="mt-2"></div>
+            </div>
+        </div>
+        
+        <!-- Reward Section -->
+        <div id="reward-section" class="game-section">
+            <h1 class="text-2xl font-bold mb-4">BATTLE COMPLETE</h1>
+            
+            <div class="bg-gray-800 bg-opacity-50 rounded-lg p-4 mb-4">
+                <h2 class="text-xl mb-2">Battle Results</h2>
+                <div class="stat-row">
+                    <span>Time:</span>
+                    <span id="battle-time" class="stat-value">0:00</span>
+                </div>
+                <div class="stat-row">
+                    <span>Damage Dealt:</span>
+                    <span id="total-damage" class="stat-value">0</span>
+                </div>
+                <div class="stat-row">
+                    <span>Experience Earned:</span>
+                    <span id="xp-earned" class="stat-value">0</span>
+                </div>
+            </div>
+            
+            <h2 class="text-xl mb-2">Rewards</h2>
+            <div id="rewards-container">
+                <!-- Rewards will be added here -->
+            </div>
+            
+            <button id="continue-btn" class="continue-btn">CONTINUE</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        const gameState = {
+            currentSection: 'quiz',
+            quizResults: {
+                buffs: [],
+                debuffs: []
+            },
+            battle: {
+                playerMaxHealth: 100,
+                playerCurrentHealth: 100,
+                playerBaseDamage: 10,
+                playerDamageMultiplier: 1,
+                playerCritChance: 5,
+                playerCritMultiplier: 1.5,
+                playerXpMultiplier: 1,
+                playerLootChance: 1,
+                
+                enemyMaxHealth: 100,
+                enemyCurrentHealth: 100,
+                enemyBaseDamage: 5,
+                enemyDamageMultiplier: 1,
+                enemyAttackSpeed: 3, // Attacks per second
+                
+                battleStartTime: 0,
+                battleEndTime: 0,
+                totalDamageDealt: 0,
+                healingCount: 0,
+                enemyAttacksCount: 0,
+                playerAttacksCount: 0
+            },
+            rewards: {
+                xp: 0,
+                items: []
+            }
+        };
+
+        // Quiz questions
+        const quizQuestions = [
+            {
+                question: "What is the capital of France?",
+                options: ["London", "Berlin", "Paris", "Madrid"],
+                correctAnswer: 2 // Paris (index 2)
+            },
+            {
+                question: "Which planet is known as the Red Planet?",
+                options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                correctAnswer: 1 // Mars (index 1)
+            },
+            {
+                question: "What is the largest ocean on Earth?",
+                options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+                correctAnswer: 3 // Pacific Ocean (index 3)
+            },
+            {
+                question: "Which element has the chemical symbol 'O'?",
+                options: ["Gold", "Oxygen", "Osmium", "Oganesson"],
+                correctAnswer: 1 // Oxygen (index 1)
+            },
+            {
+                question: "Which animal is known as the 'King of the Jungle'?",
+                options: ["Tiger", "Lion", "Elephant", "Leopard"],
+                correctAnswer: 1 // Lion (index 1)
+            }
+        ];
+
+        // Available buffs and debuffs
+        const buffs = [
+            { id: 'damage', name: 'Increased Damage', effect: 'Damage +20%', value: 1.2 },
+            { id: 'health', name: 'Reinforced Armor', effect: 'Health +25%', value: 1.25 },
+            { id: 'crit', name: 'Precision Targeting', effect: 'Critical Chance +10%', value: 10 },
+            { id: 'xp', name: 'Knowledge Boost', effect: 'XP Gain +30%', value: 1.3 },
+            { id: 'loot', name: 'Fortune Finder', effect: 'Better Loot Chance', value: 1.5 }
+        ];
+
+        const debuffs = [
+            { id: 'damage_down', name: 'Weakened Strike', effect: 'Damage -15%', value: 0.85 },
+            { id: 'health_down', name: 'Vulnerability', effect: 'Health -20%', value: 0.8 },
+            { id: 'enemy_damage', name: 'Enemy Rage', effect: 'Enemy Damage +25%', value: 1.25 },
+            { id: 'healing_down', name: 'Healing Reduction', effect: 'Healing -30%', value: 0.7 }
+        ];
+
+        // Item templates for rewards
+        const itemTemplates = [
+            { name: "Energy Crystal", type: "resource", rarity: "common", effect: "Basic crafting material" },
+            { name: "Nano Processor", type: "resource", rarity: "uncommon", effect: "Uncommon crafting material" },
+            { name: "Cyber Core", type: "resource", rarity: "rare", effect: "Rare crafting material" },
+            { name: "Wolf Fang", type: "material", rarity: "uncommon", effect: "Used for weapon crafting" },
+            { name: "Minor Health Potion", type: "consumable", rarity: "common", effect: "Restores 20 HP" },
+            { name: "Basic Repair Kit", type: "consumable", rarity: "common", effect: "Repairs gear during battle" },
+            { name: "Reinforced Gloves", type: "equipment", rarity: "uncommon", effect: "+5% Attack Speed" },
+            { name: "Wolf Hide Armor", type: "equipment", rarity: "rare", effect: "+15 Defense" },
+            { name: "Circuit Enhancer", type: "consumable", rarity: "rare", effect: "+20% Damage for one battle" },
+            { name: "Legendary Core", type: "resource", rarity: "epic", effect: "Epic crafting material" }
+        ];
+
+        // DOM elements
+        const quizSection = document.getElementById('quiz-section');
+        const battleSection = document.getElementById('battle-section');
+        const rewardSection = document.getElementById('reward-section');
+        const questionText = document.getElementById('question-text');
+        const answersContainer = document.getElementById('answers-container');
+        const buffDebuffContainer = document.getElementById('buff-debuff-container');
+        const buffContainer = document.getElementById('buff-container');
+        const debuffContainer = document.getElementById('debuff-container');
+        const buffList = document.getElementById('buff-list');
+        const debuffList = document.getElementById('debuff-list');
+        const startBattleBtn = document.getElementById('start-battle-btn');
+        const playerHealthFill = document.getElementById('player-health-fill');
+        const playerHealthText = document.getElementById('player-health-text');
+        const enemyHealthFill = document.getElementById('enemy-health-fill');
+        const enemyHealthText = document.getElementById('enemy-health-text');
+        const enemyCharacter = document.getElementById('enemy-character');
+        const playerCharacter = document.getElementById('player-character'); // <-- add this line
+        const playerAttackEl = document.getElementById('player-attack');
+        const playerCritEl = document.getElementById('player-crit');
+        const activeBuffs = document.getElementById('active-buffs');
+        const activeDebuffs = document.getElementById('active-debuffs');
+        const battleTime = document.getElementById('battle-time');
+        const totalDamage = document.getElementById('total-damage');
+        const xpEarned = document.getElementById('xp-earned');
+        const rewardsContainer = document.getElementById('rewards-container');
+        const continueBtn = document.getElementById('continue-btn');
+
+        // Initialize quiz
+        let currentQuestion = null;
+
+        function initQuiz() {
+            // Pick a random question
+            const randomIndex = Math.floor(Math.random() * quizQuestions.length);
+            currentQuestion = quizQuestions[randomIndex];
+            
+            // Display question
+            questionText.textContent = currentQuestion.question;
+            
+            // Display answer options
+            const answerButtons = document.querySelectorAll('.answer-btn');
+            answerButtons.forEach((button, index) => {
+                button.textContent = currentQuestion.options[index];
+                button.className = 'answer-btn';
+                button.onclick = () => selectAnswer(index);
+            });
+        }
+
+        function selectAnswer(index) {
+            const answerButtons = document.querySelectorAll('.answer-btn');
+            
+            // Mark correct and incorrect answers
+            answerButtons.forEach((button, btnIndex) => {
+                if (btnIndex === currentQuestion.correctAnswer) {
+                    button.classList.add('correct');
+                } else if (btnIndex === index && btnIndex !== currentQuestion.correctAnswer) {
+                    button.classList.add('incorrect');
+                }
+                
+                // Disable all buttons
+                button.disabled = true;
+            });
+            
+            // Apply buff or debuff based on answer
+            if (index === currentQuestion.correctAnswer) {
+                applyRandomBuff();
+            } else {
+                applyRandomDebuff();
+            }
+            
+            // Show buff/debuff container
+            buffDebuffContainer.classList.remove('hidden');
+            
+            // Update battle stats display based on buffs/debuffs
+            updateBattleStatsDisplay();
+        }
+
+        function applyRandomBuff() {
+            const randomBuff = buffs[Math.floor(Math.random() * buffs.length)];
+            gameState.quizResults.buffs.push(randomBuff);
+            
+            // Apply buff effects to game state
+            applyBuffEffects(randomBuff);
+            
+            // Show buff in UI
+            buffContainer.classList.remove('hidden');
+            const buffElement = document.createElement('div');
+            buffElement.innerHTML = `<span class="font-bold">${randomBuff.name}:</span> ${randomBuff.effect}`;
+            buffList.appendChild(buffElement);
+        }
+
+        function applyRandomDebuff() {
+            const randomDebuff = debuffs[Math.floor(Math.random() * debuffs.length)];
+            gameState.quizResults.debuffs.push(randomDebuff);
+            
+            // Apply debuff effects to game state
+            applyDebuffEffects(randomDebuff);
+            
+            // Show debuff in UI
+            debuffContainer.classList.remove('hidden');
+            const debuffElement = document.createElement('div');
+            debuffElement.innerHTML = `<span class="font-bold">${randomDebuff.name}:</span> ${randomDebuff.effect}`;
+            debuffList.appendChild(debuffElement);
+        }
+
+        function applyBuffEffects(buff) {
+            switch(buff.id) {
+                case 'damage':
+                    gameState.battle.playerDamageMultiplier *= buff.value;
+                    break;
+                case 'health':
+                    gameState.battle.playerMaxHealth *= buff.value;
+                    gameState.battle.playerCurrentHealth = gameState.battle.playerMaxHealth;
+                    break;
+                case 'crit':
+                    gameState.battle.playerCritChance += buff.value;
+                    break;
+                case 'xp':
+                    gameState.battle.playerXpMultiplier *= buff.value;
+                    break;
+                case 'loot':
+                    gameState.battle.playerLootChance *= buff.value;
+                    break;
+            }
+        }
+
+        function applyDebuffEffects(debuff) {
+            switch(debuff.id) {
+                case 'damage_down':
+                    gameState.battle.playerDamageMultiplier *= debuff.value;
+                    break;
+                case 'health_down':
+                    gameState.battle.playerMaxHealth *= debuff.value;
+                    gameState.battle.playerCurrentHealth = gameState.battle.playerMaxHealth;
+                    break;
+                case 'enemy_damage':
+                    gameState.battle.enemyDamageMultiplier *= debuff.value;
+                    break;
+                case 'healing_down':
+                    // This will be applied during healing calculations
+                    break;
+            }
+        }
+
+        function updateBattleStatsDisplay() {
+            // Calculate effective damage
+            const effectiveDamage = Math.floor(gameState.battle.playerBaseDamage * gameState.battle.playerDamageMultiplier);
+            playerAttackEl.textContent = effectiveDamage;
+            
+            // Calculate effective crit chance
+            playerCritEl.textContent = gameState.battle.playerCritChance + '%';
+            
+            // Display active buffs/debuffs
+            activeBuffs.innerHTML = '';
+            activeDebuffs.innerHTML = '';
+            
+            gameState.quizResults.buffs.forEach(buff => {
+                const buffEl = document.createElement('span');
+                buffEl.className = 'buff-label mr-1';
+                buffEl.textContent = buff.name;
+                activeBuffs.appendChild(buffEl);
+            });
+            
+            gameState.quizResults.debuffs.forEach(debuff => {
+                const debuffEl = document.createElement('span');
+                debuffEl.className = 'debuff-label mr-1';
+                debuffEl.textContent = debuff.name;
+                activeDebuffs.appendChild(debuffEl);
+            });
+        }
+
+        // Battle system
+        let battleInterval = null;
+        let healingCircleInterval = null;
+        let healingCircle = null;
+
+        function startBattle() {
+            // Hide quiz section, show battle section
+            quizSection.style.display = 'none';
+            battleSection.style.display = 'block';
+            
+            // Initialize battle state
+            gameState.battle.battleStartTime = Date.now();
+            gameState.battle.playerCurrentHealth = gameState.battle.playerMaxHealth;
+            gameState.battle.enemyCurrentHealth = gameState.battle.enemyMaxHealth;
+            
+            // Set player and enemy images
+            playerCharacter.style.backgroundImage = "url('м11.png')";
+            enemyCharacter.style.backgroundImage = "url('cyberwolf.png')";
+            
+            // Update health displays
+            updateHealthDisplays();
+            
+            // Start enemy attacks
+            battleInterval = setInterval(enemyAttack, 1000 / gameState.battle.enemyAttackSpeed);
+            
+            // Start spawning healing circles
+            healingCircleInterval = setInterval(spawnHealingCircle, 5000);
+            
+            // Set up enemy click handler
+            enemyCharacter.onclick = playerAttack;
+            
+            // Update battle stats display
+            updateBattleStatsDisplay();
+        }
+
+        function playerAttack(e) {
+            // Calculate damage
+            let damage = gameState.battle.playerBaseDamage * gameState.battle.playerDamageMultiplier;
+            let isCritical = Math.random() * 100 < gameState.battle.playerCritChance;
+            
+            if (isCritical) {
+                damage *= gameState.battle.playerCritMultiplier;
+            }
+            
+            damage = Math.floor(damage);
+            
+            // Apply damage to enemy
+            gameState.battle.enemyCurrentHealth -= damage;
+            gameState.battle.totalDamageDealt += damage;
+            gameState.battle.playerAttacksCount++;
+            
+            if (gameState.battle.enemyCurrentHealth < 0) {
+                gameState.battle.enemyCurrentHealth = 0;
+            }
+            
+            // Show damage effect
+            showDamageEffect(e.clientX, e.clientY, damage, isCritical);
+            
+            // Flash enemy
+            const enemyHitEffect = document.querySelector('.enemy-hit-effect');
+            enemyHitEffect.style.animation = 'none';
+            void enemyHitEffect.offsetWidth; // Force reflow
+            enemyHitEffect.style.animation = 'hit-flash 0.3s forwards';
+            
+            // Update health display
+            updateHealthDisplays();
+            
+            // Check if enemy is defeated
+            if (gameState.battle.enemyCurrentHealth <= 0) {
+                endBattle(true);
+            }
+        }
+
+        function enemyAttack() {
+            // Calculate enemy damage
+            let damage = gameState.battle.enemyBaseDamage * gameState.battle.enemyDamageMultiplier;
+            damage = Math.floor(damage);
+            
+            // Apply damage to player
+            gameState.battle.playerCurrentHealth -= damage;
+            gameState.battle.enemyAttacksCount++;
+            
+            if (gameState.battle.playerCurrentHealth < 0) {
+                gameState.battle.playerCurrentHealth = 0;
+            }
+            
+            // Show damage effect on player
+            const playerCharacter = document.querySelector('.player-character');
+            const rect = playerCharacter.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            
+            // Flash player
+            const playerHitEffect = document.querySelector('.player-hit-effect');
+            playerHitEffect.style.animation = 'none';
+            void playerHitEffect.offsetWidth; // Force reflow
+            playerHitEffect.style.animation = 'hit-flash 0.3s forwards';
+            
+            // Create enemy attack indicator
+            const attackIndicator = document.createElement('div');
+            attackIndicator.className = 'attack-indicator enemy-attack';
+            attackIndicator.style.left = (rect.width / 2 - 20) + 'px';
+            attackIndicator.style.top = (rect.height / 2 - 20) + 'px';
+            playerCharacter.appendChild(attackIndicator);
+            
+            setTimeout(() => {
+                attackIndicator.remove();
+            }, 300);
+            
+            // Create damage text
+            const damageText = document.createElement('div');
+            damageText.className = 'damage-text';
+            damageText.textContent = '-' + damage;
+            damageText.style.left = (rect.width / 2) + 'px';
+            damageText.style.top = (rect.height / 3) + 'px';
+            playerCharacter.appendChild(damageText);
+            
+            setTimeout(() => {
+                damageText.remove();
+            }, 1000);
+            
+            // Update health display
+            updateHealthDisplays();
+            
+            // Check if player is defeated
+            if (gameState.battle.playerCurrentHealth <= 0) {
+                endBattle(false);
+            }
+        }
+
+        function spawnHealingCircle() {
+            // Remove existing healing circle if any
+            if (healingCircle) {
+                healingCircle.remove();
+                healingCircle = null;
+            }
+            
+            // Create new healing circle
+            const enemyRect = enemyCharacter.getBoundingClientRect();
+            
+            healingCircle = document.createElement('div');
+            healingCircle.className = 'healing-circle';
+            
+            // Random position above the enemy
+            const left = Math.random() * (enemyRect.width - 40);
+            const top = Math.random() * (enemyRect.height - 40);
+            
+            healingCircle.style.left = left + 'px';
+            healingCircle.style.top = top + 'px';
+            
+            // Add click handler for healing
+            healingCircle.onclick = (e) => {
+                e.stopPropagation(); // Prevent attack on enemy
+                applyHealing();
+                healingCircle.remove();
+                healingCircle = null;
+            };
+            
+            enemyCharacter.appendChild(healingCircle);
+            
+            // Auto remove after a few seconds if not clicked
+            setTimeout(() => {
+                if (healingCircle) {
+                    healingCircle.remove();
+                    healingCircle = null;
+                }
+            }, 3000);
+        }
+
+        function applyHealing() {
+            // Calculate healing amount (20% of max health)
+            let healAmount = Math.floor(gameState.battle.playerMaxHealth * 0.2);
+            
+            // Apply healing debuff if applicable
+            const healingDebuff = gameState.quizResults.debuffs.find(d => d.id === 'healing_down');
+            if (healingDebuff) {
+                healAmount = Math.floor(healAmount * healingDebuff.value);
+            }
+            
+            // Apply healing
+            gameState.battle.playerCurrentHealth += healAmount;
+            gameState.battle.healingCount++;
+            
+            // Cap at max health
+            if (gameState.battle.playerCurrentHealth > gameState.battle.playerMaxHealth) {
+                gameState.battle.playerCurrentHealth = gameState.battle.playerMaxHealth;
+            }
+            
+            // Show healing effect
+            const playerCharacter = document.querySelector('.player-character');
+            const healText = document.createElement('div');
+            healText.className = 'heal-text';
+            healText.textContent = '+' + healAmount;
+            healText.style.left = '50%';
+            healText.style.top = '30%';
+            playerCharacter.appendChild(healText);
+            
+            setTimeout(() => {
+                healText.remove();
+            }, 1000);
+            
+            // Update health display
+            updateHealthDisplays();
+        }
+
+        function showDamageEffect(x, y, damage, isCritical) {
+            // Create damage text at click position
+            const enemyRect = enemyCharacter.getBoundingClientRect();
+            const relativeX = x - enemyRect.left;
+            const relativeY = y - enemyRect.top;
+            
+            // Create attack indicator
+            const attackIndicator = document.createElement('div');
+            attackIndicator.className = 'attack-indicator player-attack';
+            attackIndicator.style.left = (relativeX - 20) + 'px';
+            attackIndicator.style.top = (relativeY - 20) + 'px';
+            enemyCharacter.appendChild(attackIndicator);
+            
+            setTimeout(() => {
+                attackIndicator.remove();
+            }, 300);
+            
+            // Create damage text
+            const damageText = document.createElement('div');
+            damageText.className = 'damage-text';
+            damageText.textContent = isCritical ? 'CRIT ' + damage : damage;
+            if (isCritical) {
+                damageText.style.fontSize = '22px';
+                damageText.style.color = '#ffcc30';
+            }
+            damageText.style.left = relativeX + 'px';
+            damageText.style.top = relativeY + 'px';
+            enemyCharacter.appendChild(damageText);
+            
+            setTimeout(() => {
+                damageText.remove();
+            }, 1000);
+        }
+
+        function updateHealthDisplays() {
+            // Update player health
+            const playerHealthPercent = (gameState.battle.playerCurrentHealth / gameState.battle.playerMaxHealth) * 100;
+            playerHealthFill.style.width = playerHealthPercent + '%';
+            playerHealthText.textContent = gameState.battle.playerCurrentHealth + '/' + gameState.battle.playerMaxHealth;
+            
+            // Update enemy health
+            const enemyHealthPercent = (gameState.battle.enemyCurrentHealth / gameState.battle.enemyMaxHealth) * 100;
+            enemyHealthFill.style.width = enemyHealthPercent + '%';
+            enemyHealthText.textContent = gameState.battle.enemyCurrentHealth + '/' + gameState.battle.enemyMaxHealth;
+        }
+
+        function endBattle(playerWon) {
+            // Stop intervals
+            clearInterval(battleInterval);
+            clearInterval(healingCircleInterval);
+            
+            // Remove healing circle if exists
+            if (healingCircle) {
+                healingCircle.remove();
+                healingCircle = null;
+            }
+            
+            // Remove click handler
+            enemyCharacter.onclick = null;
+            
+            // Record battle end time
+            gameState.battle.battleEndTime = Date.now();
+            
+            // Calculate battle duration
+            const battleDuration = (gameState.battle.battleEndTime - gameState.battle.battleStartTime) / 1000;
+            
+            // Generate rewards if player won
+            if (playerWon) {
+                generateRewards(battleDuration);
+            } else {
+                // If player lost, give minimal XP
+                gameState.rewards.xp = Math.floor(10 * gameState.battle.playerXpMultiplier);
+            }
+            
+            // Show appropriate message
+            setTimeout(() => {
+                showRewardScreen(playerWon);
+            }, 1000);
+        }
+
+        function generateRewards(battleDuration) {
+            // Calculate base XP
+            const baseXp = 50 + Math.floor(gameState.battle.totalDamageDealt * 0.2);
+            
+            // Apply speed bonus (faster = better rewards)
+            const speedMultiplier = Math.max(0.5, Math.min(2, 30 / battleDuration));
+            
+            // Apply XP multiplier from buffs
+            gameState.rewards.xp = Math.floor(baseXp * speedMultiplier * gameState.battle.playerXpMultiplier);
+            
+            // Generate random items
+            const itemCount = playerRandomInt(1, 3);
+            
+            for (let i = 0; i < itemCount; i++) {
+                let rarityChance = Math.random() * 100;
+                let rarity;
+                
+                // Apply loot chance buff
+                rarityChance *= gameState.battle.playerLootChance;
+                
+                if (rarityChance > 99) {
+                    rarity = "legendary";
+                } else if (rarityChance > 95) {
+                    rarity = "epic";
+                } else if (rarityChance > 85) {
+                    rarity = "rare";
+                } else if (rarityChance > 60) {
+                    rarity = "uncommon";
+                } else {
+                    rarity = "common";
+                }
+                
+                // Filter items by rarity
+                const possibleItems = itemTemplates.filter(item => item.rarity === rarity);
+                
+                if (possibleItems.length > 0) {
+                    const randomItem = possibleItems[Math.floor(Math.random() * possibleItems.length)];
+                    gameState.rewards.items.push({...randomItem});
+                }
+            }
+        }
+
+        function showRewardScreen(playerWon) {
+            // Hide battle section, show reward section
+            battleSection.style.display = 'none';
+            rewardSection.style.display = 'block';
+            
+            // Calculate battle duration
+            const battleDuration = (gameState.battle.battleEndTime - gameState.battle.battleStartTime) / 1000;
+            const minutes = Math.floor(battleDuration / 60);
+            const seconds = Math.floor(battleDuration % 60);
+            
+            // Update reward UI
+            battleTime.textContent = minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+            totalDamage.textContent = gameState.battle.totalDamageDealt;
+            xpEarned.textContent = gameState.rewards.xp;
+            
+            // Show reward items
+            rewardsContainer.innerHTML = '';
+            
+            if (playerWon) {
+                if (gameState.rewards.items.length === 0) {
+                    const noItemsEl = document.createElement('div');
+                    noItemsEl.className = 'text-center my-4';
+                    noItemsEl.textContent = 'No items found';
+                    rewardsContainer.appendChild(noItemsEl);
+                } else {
+                    gameState.rewards.items.forEach(item => {
+                        const itemEl = document.createElement('div');
+                        itemEl.className = 'reward-item';
+                        
+                        const iconClass = getItemIconClass(item.type);
+                        
+                        itemEl.innerHTML = `
+                            <div class="item-icon">
+                                <i class="${iconClass} fa-2x" style="color: ${getRarityColor(item.rarity)}"></i>
+                            </div>
+                            <div class="item-details">
+                                <div class="font-bold rarity-${item.rarity}">${item.name}</div>
+                                <div class="text-sm">${item.type} • ${capitalizeFirstLetter(item.rarity)}</div>
+                                <div class="text-xs">${item.effect}</div>
+                            </div>
+                        `;
+                        
+                        rewardsContainer.appendChild(itemEl);
+                    });
+                }
+            } else {
+                const defeatMsg = document.createElement('div');
+                defeatMsg.className = 'text-center my-4 text-red-500 font-bold';
+                defeatMsg.textContent = 'You were defeated! Try again with better preparation.';
+                rewardsContainer.appendChild(defeatMsg);
+            }
+        }
+
+        // Helper functions
+        function playerRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+
+        function getItemIconClass(type) {
+            switch(type) {
+                case 'resource': return 'fas fa-cube';
+                case 'material': return 'fas fa-cog';
+                case 'consumable': return 'fas fa-flask';
+                case 'equipment': return 'fas fa-shield-alt';
+                default: return 'fas fa-question-circle';
+            }
+        }
+
+        function getRarityColor(rarity) {
+            switch(rarity) {
+                case 'common': return '#aaaaaa';
+                case 'uncommon': return '#30c030';
+                case 'rare': return '#3080ff';
+                case 'epic': return '#c030ff';
+                case 'legendary': return '#ffa030';
+                default: return '#ffffff';
+            }
+        }
+
+        // --- Fix quiz re-initialization after battle ---
+        // Remove old answer button event listeners and re-enable buttons
+        function resetQuizButtons() {
+            const answerButtons = document.querySelectorAll('.answer-btn');
+            answerButtons.forEach((button) => {
+                button.disabled = false;
+                button.className = 'answer-btn';
+                button.onclick = null;
+            });
+        }
+
+        // Event listeners
+        startBattleBtn.addEventListener('click', startBattle);
+        
+        continueBtn.addEventListener('click', () => {
+            // Reset game state
+            gameState.currentSection = 'quiz';
+            gameState.quizResults.buffs = [];
+            gameState.quizResults.debuffs = [];
+            gameState.battle = {
+                playerMaxHealth: 100,
+                playerCurrentHealth: 100,
+                playerBaseDamage: 10,
+                playerDamageMultiplier: 1,
+                playerCritChance: 5,
+                playerCritMultiplier: 1.5,
+                playerXpMultiplier: 1,
+                playerLootChance: 1,
+                
+                enemyMaxHealth: 100,
+                enemyCurrentHealth: 100,
+                enemyBaseDamage: 5,
+                enemyDamageMultiplier: 1,
+                enemyAttackSpeed: 3,
+                
+                battleStartTime: 0,
+                battleEndTime: 0,
+                totalDamageDealt: 0,
+                healingCount: 0,
+                enemyAttacksCount: 0,
+                playerAttacksCount: 0
+            };
+            gameState.rewards = {
+                xp: 0,
+                items: []
+            };
+            
+            // Reset UI elements
+            buffList.innerHTML = '';
+            debuffList.innerHTML = '';
+            buffContainer.classList.add('hidden');
+            debuffContainer.classList.add('hidden');
+            buffDebuffContainer.classList.add('hidden');
+            
+            // Reset quiz buttons
+            resetQuizButtons();
+            
+            // Go back to quiz
+            rewardSection.style.display = 'none';
+            quizSection.style.display = 'block';
+            
+            // Start new quiz
+            initQuiz();
+        });
+        
+        // Initialize the quiz when page loads
+        document.addEventListener('DOMContentLoaded', initQuiz);
+
+        // Set cyberwolf image (replace with real image URL when available)
+        enemyCharacter.style.backgroundImage = "url('cyberwolf.png')";
+
+        // Navigation for icon bar
+        document.getElementById('earnings-icon').onclick = () => window.location.href = 'earnings.html';
+        document.getElementById('games-icon').onclick = () => window.location.href = 'index.html';
+        document.getElementById('inventory-icon').onclick = () => window.location.href = 'inventory.html';
+        document.getElementById('room-icon').onclick = () => window.location.href = 'room.html';
+        document.getElementById('stats-icon').onclick = () => window.location.href = 'stats.html';
+    </script>
+</body>
+</html>

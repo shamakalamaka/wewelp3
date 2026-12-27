@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Challenge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="colorful-theme">
+    <div class="container">
+        <div class="icon-bar">
+            <div class="icon icon-games" data-action="games"></div>
+            <div class="icon icon-stats" data-action="stats"></div>
+            <div class="icon icon-inventory" data-action="inventory"></div>
+            <div class="icon icon-room" data-action="room"></div>
+            <div class="icon icon-earnings" data-action="earnings"></div>
+        </div>
+
+        <h1>MEMORY CHALLENGE</h1>
+
+        <!-- Memorization Phase -->
+        <div id="memorize-phase" class="game-screen">
+            <div class="timer" id="timer">2:00</div>
+            <h2>Memorize These Words</h2>
+            <div id="word-container" class="word-container"></div>
+            <div class="button-container">
+                <button id="cancel-memory" class="back-button">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Recall Phase -->
+        <div id="recall-phase" class="game-screen" style="display:none;">
+            <h2>Time's Up!</h2>
+            <p>Type all the words you remember, separated by spaces or new lines:</p>
+            <textarea id="recall-input" class="recall-input" placeholder="Enter words here..."></textarea>
+            <div class="button-container">
+                <button id="cancel-recall" class="back-button">Cancel</button>
+                <button id="submit-recall" class="action-button">Submit</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results" class="game-screen" style="display:none;">
+            <h2>Your Results</h2>
+            <div class="result-display">
+                <p>Words correctly remembered: <span id="correct-count">0</span> / 30</p>
+                <p>XP earned: <span id="xp-earned">0</span></p>
+            </div>
+            <div class="button-container">
+                <button id="back-to-menu" class="back-button">Back to Menu</button>
+            </div>
+        </div>
+
+        <!-- Theme Switcher -->
+        <div class="theme-switcher">
+            <button id="dark-theme">Dark</button>
+            <button id="light-theme">Light</button>
+            <button id="colorful-theme">Colorful</button>
+        </div>
+    </div>
+
+    <script src="memory_game.js"></script>
+    <script>
+        // Theme switcher functionality
+        document.querySelectorAll(".theme-switcher button").forEach(button => {
+            button.addEventListener("click", function() {
+                const themeClass = this.id;
+                document.body.className = themeClass;
+                localStorage.setItem("preferred-theme", themeClass);
+            });
+        });
+
+        // Load saved theme preference
+        const savedTheme = localStorage.getItem("preferred-theme");
+        if (savedTheme) {
+            document.body.className = savedTheme;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #000813; /* Fallback background */
+    color: white;
+    overflow-x: hidden; /* Prevent horizontal overflow */
+}
+
+.container {
+    width: 100%;
+    max-width: 430px; /* Matches the mockup width */
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0;
+    position: relative;
+    background-color: #000813; /* Fallback background */
+    overflow: hidden; /* Keep content within bounds */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Adjust padding-bottom to ensure content above the fixed menu is visible */
+    padding-bottom: 80px; /* Approximate height of the bottom menu */
+}
+
+.main-bg {
+    position: absolute; /* Use absolute positioning to layer behind content */
+    top: 0;
+    left: 0;
+    width: 100%; /* Cover the full width */
+    height: 100%; /* Cover the full height */
+    background-image: url('pics/wall.png');
+    background-size: cover; /* Cover the area without distortion */
+    background-position: center top; /* Position from the top center */
+    background-repeat: no-repeat;
+    z-index: 1; /* Place behind main content */
+    /* If you need the background to scroll with content, make .container taller and remove absolute positioning */
+    /* For a fixed background, remove 'position: absolute' and add 'position: fixed' or keep as is if container is min-height 100vh */
+}
+
+/* Ensure content is above the background */
+.main-stats,
+.main-features,
+.main-character-block,
+.main-games {
+    position: relative;
+    z-index: 2;
+}
+
+
+/* --- MAIN PAGE DESIGN --- */
+
+.main-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: calc(100% - 40px); /* Adjust padding */
+    max-width: 390px; /* Adjust based on mockup spacing */
+    margin: 30px auto 0 auto;
+    padding: 0 20px; /* Add padding */
+}
+
+.main-currency {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.main-coin-icon {
+    width: 40px; /* Adjust size based on mockup */
+    height: 40px; /* Adjust size based on mockup */
+    object-fit: contain;
+}
+
+.main-stats-text {
+    flex-grow: 1; /* Allow text area to take available space */
+    text-align: left; /* Align text to the left */
+    margin-right: 10px; /* Space between text and level */
+}
+
+.main-coins {
+    font-size: 24px; /* Adjust size */
+    font-weight: bold;
+    color: #fff;
+    letter-spacing: 1px;
+    line-height: 1.1; /* Tighten line height */
+}
+
+.main-profit {
+    font-size: 12px; /* Adjust size */
+    color: rgba(255, 255, 255, 0.8);
+    margin-top: 2px;
+    line-height: 1.2; /* Adjust line height for two lines */
+}
+
+.main-level {
+    position: relative;
+    width: 50px; /* Adjust size based on mockup */
+    height: 50px; /* Adjust size based on mockup */
+    display: flex; /* Use flex to center number */
+    justify-content: center;
+    align-items: center;
+}
+
+.main-level-shield {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.main-level-num {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px; /* Adjust size */
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 1px 4px #000;
+}
+
+.main-features {
+    display: flex;
+    justify-content: space-around; /* Distribute space evenly */
+    align-items: flex-end;
+    width: calc(100% - 40px); /* Adjust padding */
+    max-width: 360px; /* Adjust based on mockup spacing */
+    margin: 25px auto 0 auto; /* Adjust top margin */
+    padding: 0 20px; /* Add padding */
+}
+.main-feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px; /* Adjust gap */
+    color: #fff;
+    font-size: 11px; /* Adjust font size */
+    font-weight: 600;
+    text-align: center;
+    text-shadow: 0 1px 6px #000; /* Adjust shadow */
+    letter-spacing: 0.5px;
+    line-height: 1.2; /* Adjust line height for two lines */
+    cursor: pointer; /* Indicate clickable */
+    transition: transform 0.15s ease;
+}
+.main-feature img {
+    width: 40px; /* Adjust size */
+    height: 40px; /* Adjust size */
+    object-fit: contain;
+    margin-bottom: 0; /* Remove default bottom margin */
+}
+.main-feature:hover {
+    transform: translateY(-3px); /* Simple hover effect */
+}
+
+
+.main-character-block {
+    position: relative;
+    width: 100%;
+    max-width: 350px; /* Adjust block width */
+    height: 280px; /* Adjust block height to contain elements */
+    margin: 0 auto 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start; /* Align items from the top within the block */
+    padding-top: 30px; /* Add some space at the top */
+}
+.main-char-circle {
+    position: absolute;
+    bottom: 50px; /* Position relative to the bottom of the block */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px; /* Adjust size */
+    height: auto;
+    z-index: 1;
+    pointer-events: none;
+    object-fit: contain;
+}
+.main-char-img {
+    position: absolute;
+    bottom: 80px; /* Position relative to the bottom of the block, above the circle */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px; /* Adjust size */
+    height: auto;
+    z-index: 2;
+    animation: float 3s ease-in-out infinite;
+    object-fit: contain;
+}
+@keyframes float {
+    0% { transform: translate(-50%, 0px); }
+    50% { transform: translate(-50%, -8px); } /* Adjust float height */
+    100% { transform: translate(-50%, 0px); }
+}
+
+.main-earn-btn {
+    position: absolute;
+    left: 50%;
+    bottom: 30px; /* Position relative to the bottom of the block */
+    transform: translateX(-50%);
+    background: none;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    z-index: 3;
+    padding: 0;
+}
+.main-earn-btn img {
+    width: 190px; /* Adjust size */
+    height: auto;
+    filter: drop-shadow(0 6px 18px rgba(255, 181, 70, 0.5)); /* Adjust shadow */
+    transition: transform 0.15s ease;
+    object-fit: contain;
+}
+.main-earn-btn:hover img {
+    transform: scale(1.05); /* Adjust scale */
+}
+
+
+.main-games {
+    width: 100%;
+    padding: 0 20px; /* Add horizontal padding */
+    margin-top: 10px; /* Adjust top margin */
+    margin-bottom: 20px; /* Adjust bottom margin before menu */
+}
+
+.game-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Align items to the top */
+    gap: 15px; /* Adjust gap between game items */
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+}
+
+.game-item {
+    position: relative; /* Needed for absolute positioning of label */
+    flex: 0 0 48%; /* Allow items to shrink but maintain base size */
+    max-width: 180px; /* Maximum width for each game item */
+    display: flex;
+    flex-direction: column; /* Stack label and button */
+    align-items: center;
+}
+
+
+.game-label {
+    position: absolute;
+    top: -15px; /* Position above the game image */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px; /* Adjust size based on mockup */
+    height: auto;
+    z-index: 2;
+    object-fit: contain;
+}
+
+.game-button {
+    display: block; /* Ensure it takes full width of its container */
+    width: 100%; /* Take width of game-item */
+    text-decoration: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    margin-top: 10px; /* Space between label and image */
+}
+
+.game-button img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.game-button:hover {
+    transform: translateY(-3px); /* Simple hover effect */
+}
+
+.game-button.disabled {
+    opacity: 0.6; /* Reduce opacity for disabled state */
+    pointer-events: none; /* Disable clicks */
+    cursor: not-allowed;
+}
+
+.main-menu {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0,0,0,0.92);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 12px 0 10px 0; /* Adjust padding */
+    max-width: 430px; /* Match container width */
+    margin: 0 auto;
+    z-index: 10;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.7); /* Adjust shadow */
+    border-radius: 18px 18px 0 0;
+}
+.main-menu-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: #fff;
+    gap: 4px; /* Adjust gap */
+    font-size: 10px; /* Adjust font size */
+    font-weight: 600;
+    letter-spacing: 0.8px; /* Adjust letter spacing */
+    text-transform: uppercase; /* Ensure text is uppercase */
+    transition: color 0.15s ease;
+}
+.main-menu-item img {
+    width: 32px; /* Adjust size */
+    height: 32px; /* Adjust size */
+    object-fit: contain;
+    margin-bottom: 0; /* Remove default bottom margin */
+}
+.main-menu-item span {
+    margin-top: 2px; /* Space below icon */
+}
+.main-menu-item:hover {
+    color: #ffb546;
+}
+
+/* Keep responsive adjustments or refine them */
+@media (max-width: 430px) {
+    .container {
+        max-width: 100vw; /* Use full width on screens narrower than 430px */
+    }
+    .main-stats,
+    .main-features,
+    .main-character-block,
+    .main-games {
+         width: 100%; /* Use full width with internal padding */
+         padding: 0 20px;
+         box-sizing: border-box; /* Include padding in width calculation */
+    }
+
+    .main-stats {
+        max-width: none; /* Allow stats to use full container width */
+    }
+     .main-features {
+        max-width: none; /* Allow features to use full container width */
+    }
+    .main-character-block {
+        max-width: none; /* Allow character block to use full container width */
+    }
+     .game-wrapper {
+        max-width: none; /* Allow game wrapper to use full container width */
+        gap: 10px; /* Reduce gap on smaller screens */
+    }
+     .game-item {
+        flex: 1 1 45%; /* Adjust flex basis slightly */
+        max-width: none; /* Remove max-width for game items */
+     }
+
+    .main-menu {
+        max-width: 100vw; /* Ensure menu covers full screen width */
+        border-radius: 0; /* Maybe no border-radius on full width */
+    }
+}
+
+
+/* Ensure old unused styles don't interfere */
+/* You might need to clean up the rest of the CSS file */
+/* or ensure the specific main page styles override them */
+
+/* Example cleanup (remove/comment out old conflicting styles): */
+/*
+.stats-section { display: none; } // If using main-stats instead
+.currency { display: none; } // If using main-currency instead
+.level { display: none; } // If using main-level instead
+.features { display: none; } // If using main-features instead
+.character-section { display: none; } // If using main-character-block instead
+.games-section { display: none; } // If using main-games instead
+.bottom-menu { display: none; } // If using main-menu instead
+*/
+
+/* You should go through the original CSS and decide which rules are still needed for other pages/components */
+/* and which ones conflict with the new main page layout and can be removed or commented out */
+
+
+/* Example of keeping common styles like button, input, game screen bases if used elsewhere */
+/*
+.back-button, .action-button { ... }
+.game-card { ... } // But note the main page overrides
+.math-problem { ... }
+.answer-input { ... }
+// etc.
+*/
+
+/* Make sure these specific styles for main page game cards are kept to override .game-card if needed */
+.game-card.math-game, .game-card.memory-game {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* Remove/comment out other specific game/screen styles if not used on main page */
+/*
+.game-grid { display: none; }
+.math-game { display: none; } // If this refers to a specific game page element
+.memory-game { display: none; } // If this refers to a specific game page element
+.start-button { display: none; }
+// etc.
+*/
